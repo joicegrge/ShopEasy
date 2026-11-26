@@ -1,0 +1,10 @@
+@if (showUserHeader() && currentUser(); as user) {
+  <header class="app-header">
+    <span class="user-name">{{ user.firstName }} {{ user.lastName }}</span>
+    <button type="button" class="logout-button" (click)="logout()">Logout</button>
+  </header>
+}
+@if (globalErrorService.message()) {
+  <p class="global-error-message" role="alert">{{ globalErrorService.message() }}</p>
+}
+<router-outlet />
