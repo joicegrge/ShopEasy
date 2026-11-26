@@ -1,0 +1,78 @@
+<main class="catalog-page">
+  <div class="catalog-heading">
+    <h1>Product Catalog</h1>
+    <button type="button" class="add-product-button" (click)="openAddForm()">Add Product</button>
+  </div>
+
+  @if (successMessage()) {
+    <p class="success-message" role="status">{{ successMessage() }}</p>
+  }
+
+  @if (formVisible()) {
+    <app-product-form
+      [mode]="formMode()"
+      [product]="editingProduct()"
+      [categories]="categories()"
+      (saved)="onProductSaved($event)"
+      (cancelled)="formVisible.set(false)"
+    />
+  }
+
+  <section class="catalog-filters" aria-label="Filter products">
+    <input
+      type="search"
+      aria-label="Search products"
+      placeholder="Search products"
+      [formControl]="searchControl"
+    />
+    <select
+      aria-label="Filter by category"
+      [value]="selectedCategory()"
+      (change)="onCategorySelect($event)"
+    >
+      <option value="">All products</option>
+      @for (category of categories(); track category.slug) {
+        <option [value]="category.slug">{{ category.name }}</option>
+      }
+    </select>
+  </section>
+
+  @if (loading()) {
+    <p class="status-message" role="status">Loading products...</p>
+  } @else if (errorMessage()) {
+    <p class="status-message error-message" role="alert">{{ errorMessage() }}</p>
+  } @else if (products().length === 0) {
+    <p class="status-message">No products found</p>
+  } @else {
+    <section class="product-grid" aria-label="Products">
+      @for (product of products(); track product.id) {
+        <article class="product-card" [routerLink]="['/products', product.id]">
+          <img [src]="product.thumbnail" [alt]="product.title" />
+          <div class="product-info">
+            <h2>{{ product.title }}</h2>
+            <p class="product-price">${{ product.price }}</p>
+            <p class="product-rating">Rating: {{ product.rating }}</p>
+            <button
+              type="button"
+              class="details-button"
+              [routerLink]="['/products', product.id]"
+              (click)="$event.stopPropagation()"
+            >
+              View Details
+            </button>
+            <div class="product-actions">
+              <button type="button" class="edit-button" (click)="$event.stopPropagation(); openEditForm(product)">Edit</button>
+              <button type="button" class="delete-button" (click)="$event.stopPropagation(); deleteProduct(product)">Delete</button>
+            </div>
+          </div>
+        </article>
+      }
+    </section>
+
+    <nav class="pagination" aria-label="Product pages">
+      <button type="button" (click)="previousPage()" [disabled]="skip() === 0">Previous</button>
+      <span>Page {{ currentPage }} of {{ totalPages }}</span>
+      <button type="button" (click)="nextPage()" [disabled]="skip() + limit() >= total()">Next</button>
+    </nav>
+  }
+</main>

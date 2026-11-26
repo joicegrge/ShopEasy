@@ -1,0 +1,29 @@
+<main class="detail-page">
+  @if (loading()) {
+    <p class="status-message" role="status">Loading product...</p>
+  } @else if (errorMessage()) {
+    <section class="status-section">
+      <p class="status-message error-message" role="alert">{{ errorMessage() }}</p>
+      @if (errorMessage() === 'Product not found') {
+        <a routerLink="/products">Back to products</a>
+      }
+    </section>
+  } @else if (product(); as item) {
+    <a class="back-link" routerLink="/products">Back to products</a>
+    <article class="product-detail">
+      <div class="image-gallery" aria-label="Product images">
+        @for (image of item.images; track image) {
+          <img [src]="image" [alt]="item.title" />
+        }
+      </div>
+      <section class="product-information">
+        <h1>{{ item.title }}</h1>
+        <p class="description">{{ item.description }}</p>
+        <p><strong>Price:</strong> ${{ item.price }}</p>
+        <p><strong>Stock:</strong> {{ item.stock }}</p>
+        <p><strong>Brand:</strong> {{ item.brand }}</p>
+        <p><strong>Category:</strong> {{ item.category }}</p>
+      </section>
+    </article>
+  }
+</main>
